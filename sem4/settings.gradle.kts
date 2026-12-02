@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "sem4"
 include(":app")
- 
+include(":app:myapplication")

@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string name="buton">Deschide</string>
+    <string-array name="spinner">
+        <item>1zi</item>
+        <item>5zile</item>
+
+    </string-array>
+
+</resources>
