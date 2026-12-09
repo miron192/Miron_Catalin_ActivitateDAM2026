@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string name="model">Model?</string>
+    <string name="are5g">Are 5G?</string>
+    <string-array name="memorii">
+        <item>64GB</item>
+        <item>128GB</item>
+        <item>256GB</item>
+        <item>512GB</item>
+    </string-array>
+    <string name="salveaza">Salveaza</string>
+    <string name="Adauga">Adauga</string>
+    <string name="list">Lista</string>
+
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string-array name="memorii">
+        <item>64GB</item>
+        <item>128GB</item>
+        <item>256GB</item>
+        <item>512GB</item>
+    </string-array>
+    <string name="model">Ex: Samsung</string>
+    <string name="android">Este pe android?</string>
+    <string name="introducere">Adauga Tableta</string>
+    <string name="salvare">Salvare Tableta</string>
+    <string name="list">Lista</string>
+
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Proba practica (Miron Catalin)</string>
+    <string name="titlu_adaugare">Adaugare tableta</string>
+    <string name="adauga">Adauga tableta</string>
+    <string name="hint_id">Id tableta</string>
+    <string name="hint_model">Model</string>
+    <string name="are5g">Are 5G</string>
+    <string name="salveaza">Salveaza</string>
+    <string name="err_gol">Camp obligatoriu</string>
+    <string-array name="memorii">
+        <item>64GB</item>
+        <item>128GB</item>
+        <item>256GB</item>
+        <item>512GB</item>
+    </string-array>
+</resources>

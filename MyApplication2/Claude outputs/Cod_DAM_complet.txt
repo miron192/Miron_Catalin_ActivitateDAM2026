@@ -1,0 +1,805 @@
+================================================================================
+ COD COMPLET DAM - PROBA PRACTICA (Java)
+ Cuprins (cauta cu Ctrl+F / Cmd+F dupa titlu):
+   [A] PASI COMUNI
+   [B] SUBIECT TABLETA   (formular + Bundle + ListView + click / click lung)
+   [C] SUBIECT TELEFOANE (Spinner + 3 butoane + JSON + Log)
+   [D] SUBIECT CAFENEA   (meniu + CheckBox + ListView + XML + AlertDialog)
+   [E] ERORI FRECVENTE
+================================================================================
+
+
+################################################################################
+[A] PASI COMUNI
+################################################################################
+
+1. New Project -> Empty Views Activity -> Language: JAVA -> Finish.
+2. In FIECARE activitate stergi:
+       EdgeToEdge.enable(this);
+       ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), ...) { ... });
+3. Activitate noua: click dreapta pe pachet -> New -> Activity -> Empty Views Activity (Java).
+4. Daca subiectul cere MENIU: in res/values/themes.xml (si values-night/themes.xml)
+       Theme.Material3.DayNight.NoActionBar  ->  Theme.Material3.DayNight
+5. Titluri: in AndroidManifest.xml, pe <activity ...> pui android:label="@string/..."
+6. Toate textele in res/values/strings.xml
+       <string>        -> XML: @string/x   Java: getString(R.string.x)
+       <string-array>  -> XML: @array/x    Java: getResources().getStringArray(R.array.x)
+       text cu %1$d    -> Java: getString(R.string.x, numar)
+7. Layout:
+       vertical = unul sub altul, horizontal = unul langa altul
+       butoane egale pe rand: layout_width="0dp" + layout_weight="1"
+       ultimul control pe restul ecranului: layout_height="0dp" + layout_weight="1"
+8. Unde sta codul:
+       IN onCreate (dupa setContentView): findViewById, setOnClickListener, adapter, listeners
+       IN CLASA, IN AFARA lui onCreate: metode noi, campuri (lista, launcher),
+                                       onCreateOptionsMenu, onOptionsItemSelected
+
+
+################################################################################
+[B] SUBIECT TABLETA
+################################################################################
+
+Flux:
+  MainActivity --launcher.launch--> MainActivity2 (formular)
+  MainActivity2 --Bundle + setResult + finish--> MainActivity: list.add(t)
+  MainActivity --Intent cu lista + startActivity--> MainActivity3 (ListView)
+
+--------------------------------------------------------------------------------
+[B1] res/values/strings.xml
+--------------------------------------------------------------------------------
+<resources>
+    <string name="app_name">Proba practica (Miron Catalin)</string>
+    <string name="adauga">Adauga tableta</string>
+    <string name="lista">Lista tablete</string>
+    <string name="hint_id">Id tableta</string>
+    <string name="hint_model">Model</string>
+    <string name="are5g">Are 5G</string>
+    <string name="salveaza">Salveaza</string>
+    <string name="err_gol">Camp obligatoriu</string>
+    <string-array name="memorii">
+        <item>64GB</item>
+        <item>128GB</item>
+        <item>256GB</item>
+        <item>512GB</item>
+    </string-array>
+</resources>
+
+--------------------------------------------------------------------------------
+[B2] Tableta.java
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import java.io.Serializable;
+
+public class Tableta implements Serializable {      // OBLIGATORIU pentru Bundle/Intent
+    private int idTableta;
+    private String model;
+    private int spatiuMemorie;
+    private boolean are5g;                           // atributul ales (pentru CheckBox)
+
+    public Tableta(int idTableta, String model, int spatiuMemorie, boolean are5g) {
+        this.idTableta = idTableta;
+        this.model = model;
+        this.spatiuMemorie = spatiuMemorie;
+        this.are5g = are5g;
+    }
+
+    public int getIdTableta() { return idTableta; }
+    public void setIdTableta(int idTableta) { this.idTableta = idTableta; }
+    public String getModel() { return model; }
+    public void setModel(String model) { this.model = model; }
+    public int getSpatiuMemorie() { return spatiuMemorie; }
+    public void setSpatiuMemorie(int spatiuMemorie) { this.spatiuMemorie = spatiuMemorie; }
+    public boolean isAre5g() { return are5g; }
+    public void setAre5g(boolean are5g) { this.are5g = are5g; }
+
+    @Override
+    public String toString() {
+        return "Tableta{id=" + idTableta + ", model='" + model + "', memorie="
+                + spatiuMemorie + ", 5G=" + are5g + "}";
+    }
+}
+
+--------------------------------------------------------------------------------
+[B3] res/layout/activity_main.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <Button
+        android:id="@+id/miron_catalin_adaugaBTN"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/adauga" />
+
+    <Button
+        android:id="@+id/miron_catalin_listBTN"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/lista" />
+</LinearLayout>
+
+--------------------------------------------------------------------------------
+[B4] MainActivity.java
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    // ===== campuri ale clasei, IN AFARA lui onCreate =====
+    private final List<Tableta> list = new ArrayList<>();
+
+    private final ActivityResultLauncher<Intent> launcher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Bundle bundle = result.getData().getExtras();
+                    Tableta t = (Tableta) bundle.getSerializable("tableta");
+                    list.add(t);
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // buton ADAUGARE: astepti rezultat -> launcher.launch
+        Button btnAdauga = findViewById(R.id.miron_catalin_adaugaBTN);
+        btnAdauga.setOnClickListener(v ->
+                launcher.launch(new Intent(MainActivity.this, MainActivity2.class)));
+
+        // buton LISTA: doar trimiti lista -> startActivity (Intent CU destinatie!)
+        Button btnLista = findViewById(R.id.miron_catalin_listBTN);
+        btnLista.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MainActivity3.class);
+            intent.putExtra("list", new ArrayList<Tableta>(list));
+            startActivity(intent);
+        });
+    }
+}
+
+--------------------------------------------------------------------------------
+[B5] res/layout/activity_main2.xml   (formular: minim 4 view-uri, id-uri cu numele)
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <EditText
+        android:id="@+id/miron_catalin_idET"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:hint="@string/hint_id" />
+
+    <EditText
+        android:id="@+id/miron_catalin_modelET"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:hint="@string/hint_model" />
+
+    <Spinner
+        android:id="@+id/miron_catalin_memorieSP"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:entries="@array/memorii" />
+
+    <CheckBox
+        android:id="@+id/miron_catalin_5gCB"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/are5g" />
+
+    <Button
+        android:id="@+id/miron_catalin_salveazaBTN"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/salveaza" />
+</LinearLayout>
+
+--------------------------------------------------------------------------------
+[B6] MainActivity2.java   (formular -> trimite tableta prin Bundle)
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.Spinner;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity2 extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main2);
+
+        EditText etId = findViewById(R.id.miron_catalin_idET);
+        EditText etModel = findViewById(R.id.miron_catalin_modelET);
+        Spinner sp = findViewById(R.id.miron_catalin_memorieSP);
+        CheckBox cb = findViewById(R.id.miron_catalin_5gCB);
+        Button btn = findViewById(R.id.miron_catalin_salveazaBTN);
+
+        btn.setOnClickListener(v -> {                     // valorile se citesc LA CLICK
+            String textId = etId.getText().toString();
+            if (textId.isEmpty()) {
+                etId.setError(getString(R.string.err_gol));
+                return;
+            }
+            int id = Integer.parseInt(textId);
+            String model = etModel.getText().toString();
+            int memorie = Integer.parseInt(sp.getSelectedItem().toString().replace("GB", ""));
+            boolean are5g = cb.isChecked();
+
+            Tableta t = new Tableta(id, model, memorie, are5g);   // ordinea din constructor!
+
+            Bundle bundle = new Bundle();
+            bundle.putSerializable("tableta", t);         // obiectul, NU t.toString()
+            Intent rezultat = new Intent();               // la intoarcere: Intent gol e ok
+            rezultat.putExtras(bundle);                   // putExtraS = un Bundle intreg
+            setResult(RESULT_OK, rezultat);
+            finish();                                     // inchide si se intoarce
+        });
+    }
+}
+
+--------------------------------------------------------------------------------
+[B7] res/layout/activity_main3.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<ListView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/miron_catalin_rezLV"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+
+--------------------------------------------------------------------------------
+[B8] MainActivity3.java   (ListView + click + click lung)
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+
+public class MainActivity3 extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main3);
+
+        ArrayList<Tableta> list = (ArrayList<Tableta>) getIntent().getSerializableExtra("list");
+
+        ListView lv = findViewById(R.id.miron_catalin_rezLV);
+        ArrayAdapter<Tableta> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, list);     // adapter STANDARD (max 1p)
+        lv.setAdapter(adapter);
+
+        // cerinta 6: click -> Toast cu obiectul
+        lv.setOnItemClickListener((parent, view, position, id) -> {
+            Tableta t = list.get(position);
+            Toast.makeText(MainActivity3.this, t.toString(), Toast.LENGTH_SHORT).show();
+        });
+
+        // cerinta 7: click lung -> memoria scade cu 10%
+        lv.setOnItemLongClickListener((parent, view, position, id) -> {
+            Tableta t = list.get(position);
+            t.setSpatiuMemorie(t.getSpatiuMemorie() - t.getSpatiuMemorie() / 10);
+            adapter.notifyDataSetChanged();       // redeseneaza lista
+            return true;                           // obligatoriu la click lung
+        });
+    }
+}
+
+--------------------------------------------------------------------------------
+[B9] VARIANTA VECHE (daca nu-ti iese launcher-ul) - in MainActivity
+--------------------------------------------------------------------------------
+// la butonul de adaugare:
+startActivityForResult(new Intent(this, MainActivity2.class), 1);
+
+// metoda separata, in clasa, in afara lui onCreate:
+@Override
+protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (resultCode == RESULT_OK && data != null) {
+        Tableta t = (Tableta) data.getExtras().getSerializable("tableta");
+        list.add(t);
+    }
+}
+
+
+################################################################################
+[C] SUBIECT TELEFOANE
+################################################################################
+
+Flux: res/raw/telefoane.json -> citesteRaw() = text -> JSONArray -> for -> List -> TextView + Log
+
+--------------------------------------------------------------------------------
+[C1] res/values/strings.xml
+--------------------------------------------------------------------------------
+<resources>
+    <string name="app_name">Proba practica II (Miron Catalin)</string>
+    <string name="titlu_info">Informatii</string>
+    <string name="btn_extragere">Extragere date</string>
+    <string name="btn_bd">Baza de date</string>
+    <string name="btn_info">Informatii</string>
+    <string name="log_tag">TestDAM</string>
+    <string name="msg_incarcate">Au fost incarcate %1$d elemente</string>
+    <string name="msg_eroare">A aparut o eroare</string>
+    <string-array name="marci">
+        <item>Toate</item>
+        <item>Samsung</item>
+        <item>Apple</item>
+        <item>Xiaomi</item>
+    </string-array>
+</resources>
+
+--------------------------------------------------------------------------------
+[C2] Telefon.java
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+public class Telefon {
+    private String marca;
+    private String model;
+    private double pret;
+    private int an;
+
+    public Telefon(String marca, String model, double pret, int an) {
+        this.marca = marca;
+        this.model = model;
+        this.pret = pret;
+        this.an = an;
+    }
+
+    public String getMarca() { return marca; }
+    public void setMarca(String marca) { this.marca = marca; }
+    public String getModel() { return model; }
+    public void setModel(String model) { this.model = model; }
+    public double getPret() { return pret; }
+    public void setPret(double pret) { this.pret = pret; }
+    public int getAn() { return an; }
+    public void setAn(int an) { this.an = an; }
+
+    @Override
+    public String toString() {
+        return marca + " " + model + ", " + pret + " lei, " + an;
+    }
+}
+
+--------------------------------------------------------------------------------
+[C3] res/layout/activity_main.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <Spinner
+        android:id="@+id/marcaSP"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:entries="@array/marci" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/extragereBTN"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/btn_extragere" />
+
+        <Button
+            android:id="@+id/bdBTN"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/btn_bd" />
+
+        <Button
+            android:id="@+id/infoBTN"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/btn_info" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rezultatTV"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>
+
+--------------------------------------------------------------------------------
+[C4] res/raw/telefoane.json   (res -> New -> Android Resource Directory -> raw)
+--------------------------------------------------------------------------------
+[
+  {"marca": "Samsung", "model": "Galaxy S24", "pret": 4200, "an": 2024},
+  {"marca": "Apple",   "model": "iPhone 15",  "pret": 4800, "an": 2023},
+  {"marca": "Xiaomi",  "model": "Redmi 13",   "pret": 799,  "an": 2024}
+]
+
+--------------------------------------------------------------------------------
+[C5] MainActivity.java
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // buton Informatii
+        Button btnInfo = findViewById(R.id.infoBTN);
+        btnInfo.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, InformatiiActivity.class);
+            startActivity(intent);
+        });
+
+        // buton Extragere date (SEPARAT, nu in click-ul altui buton)
+        TextView tv = findViewById(R.id.rezultatTV);
+        Spinner sp = findViewById(R.id.marcaSP);
+        Button btnExtragere = findViewById(R.id.extragereBTN);
+
+        btnExtragere.setOnClickListener(v -> {
+            try {
+                String json = citesteRaw(R.raw.telefoane);
+                String marcaAleasa = sp.getSelectedItem().toString();
+                String toate = getResources().getStringArray(R.array.marci)[0];
+
+                List<Telefon> lista = new ArrayList<>();
+                JSONArray arr = new JSONArray(json);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject obj = arr.getJSONObject(i);
+                    Telefon t = new Telefon(obj.getString("marca"), obj.getString("model"),
+                            obj.getDouble("pret"), obj.getInt("an"));
+                    if (marcaAleasa.equals(toate) || t.getMarca().equals(marcaAleasa)) {
+                        lista.add(t);                   // filtrul cu Spinner
+                    }
+                }
+
+                StringBuilder sb = new StringBuilder();
+                for (Telefon t : lista) {
+                    sb.append(t).append("\n");
+                }
+                tv.setText(sb.toString());
+
+                Log.i(getString(R.string.log_tag),
+                        getString(R.string.msg_incarcate, lista.size()));
+            } catch (IOException | JSONException e) {
+                tv.setText(R.string.msg_eroare);
+            }
+        });
+    }
+
+    // metoda separata, in clasa, IN AFARA lui onCreate
+    private String citesteRaw(int resId) throws IOException {
+        InputStream is = getResources().openRawResource(resId);
+        BufferedReader br = new BufferedReader(new InputStreamReader(is));
+        StringBuilder sb = new StringBuilder();
+        String linie;
+        while ((linie = br.readLine()) != null) {
+            sb.append(linie);
+        }
+        br.close();
+        return sb.toString();
+    }
+}
+
+// Log-ul: Android Studio -> Logcat -> filtru  tag:TestDAM
+
+--------------------------------------------------------------------------------
+[C6] AndroidManifest.xml (doar partea cu activitatile)
+--------------------------------------------------------------------------------
+<activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:label="@string/app_name">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+</activity>
+<activity
+    android:name=".InformatiiActivity"
+    android:exported="false"
+    android:label="@string/titlu_info" />
+
+--------------------------------------------------------------------------------
+[C7] Control obligatoriu "Date" (DatePicker) in loc de Spinner
+--------------------------------------------------------------------------------
+<DatePicker
+    android:id="@+id/dataDP"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:datePickerMode="spinner"
+    android:calendarViewShown="false" />
+
+DatePicker dp = findViewById(R.id.dataDP);
+int zi = dp.getDayOfMonth();
+int luna = dp.getMonth() + 1;      // lunile incep de la 0!
+int an = dp.getYear();
+// filtru: if (t.getAn() >= dp.getYear()) lista.add(t);
+
+
+################################################################################
+[D] SUBIECT CAFENEA
+################################################################################
+
+Flux: res/xml/cafele.xml -> XmlPullParser -> List -> ListView (ArrayAdapter) + AlertDialog
+NU uita: tema fara NoActionBar (pasul A4), altfel meniul nu apare.
+
+--------------------------------------------------------------------------------
+[D1] strings.xml (in plus fata de cele comune)
+--------------------------------------------------------------------------------
+<string name="mi_preluare">Preluare XML</string>
+<string name="mi_bd">Baza de date</string>
+<string name="mi_info">Informatii</string>
+<string name="cb_lapte">Doar cu lapte</string>
+<string name="dlg_titlu">Preluare date</string>
+<string name="ok">OK</string>
+
+--------------------------------------------------------------------------------
+[D2] Cafea.java
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+public class Cafea {
+    private String denumire;
+    private boolean contineLapte;
+    private double pret;
+    private int volum;
+
+    public Cafea(String denumire, boolean contineLapte, double pret, int volum) {
+        this.denumire = denumire;
+        this.contineLapte = contineLapte;
+        this.pret = pret;
+        this.volum = volum;
+    }
+
+    public String getDenumire() { return denumire; }
+    public void setDenumire(String denumire) { this.denumire = denumire; }
+    public boolean isContineLapte() { return contineLapte; }
+    public void setContineLapte(boolean contineLapte) { this.contineLapte = contineLapte; }
+    public double getPret() { return pret; }
+    public void setPret(double pret) { this.pret = pret; }
+    public int getVolum() { return volum; }
+    public void setVolum(int volum) { this.volum = volum; }
+
+    @Override
+    public String toString() {
+        return denumire + ", lapte=" + contineLapte + ", " + pret + " lei, " + volum + " ml";
+    }
+}
+
+--------------------------------------------------------------------------------
+[D3] res/menu/menu_principal.xml
+     (res -> New -> Android Resource File -> type Menu). NU in layout!
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/preluare" android:title="@string/mi_preluare" />
+    <item android:id="@+id/bd" android:title="@string/mi_bd" />
+    <item android:id="@+id/info" android:title="@string/mi_info" />
+</menu>
+
+--------------------------------------------------------------------------------
+[D4] res/layout/activity_main.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <CheckBox
+        android:id="@+id/lapteCB"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/cb_lapte" />
+
+    <ListView
+        android:id="@+id/cafeleLV"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>
+
+--------------------------------------------------------------------------------
+[D5] res/xml/cafele.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<cafele>
+    <cafea denumire="Espresso" contineLapte="false" pret="10" volum="30" />
+    <cafea denumire="Latte" contineLapte="true" pret="16" volum="300" />
+    <cafea denumire="Americano" contineLapte="false" pret="15" volum="100" />
+    <cafea denumire="Cafea Premium" contineLapte="false" pret="1222" volum="10" />
+</cafele>
+
+--------------------------------------------------------------------------------
+[D6] MainActivity.java
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.content.Intent;
+import android.content.res.XmlResourceParser;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.ListView;
+
+import androidx.appcompat.app.AlertDialog;          // androidx, nu android.app
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_principal, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.preluare) {
+            try {
+                List<Cafea> lista = citesteXml();
+
+                CheckBox cb = findViewById(R.id.lapteCB);
+                if (cb.isChecked()) {
+                    lista.removeIf(c -> !c.isContineLapte());    // filtrul cu CheckBox
+                }
+
+                ListView lv = findViewById(R.id.cafeleLV);
+                ArrayAdapter<Cafea> adapter = new ArrayAdapter<>(this,
+                        android.R.layout.simple_list_item_1, lista);
+                lv.setAdapter(adapter);
+
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.dlg_titlu)
+                        .setMessage(getString(R.string.msg_incarcate, lista.size()))
+                        .setPositiveButton(R.string.ok, null)
+                        .show();
+            } catch (XmlPullParserException | IOException e) {
+                Log.e(getString(R.string.log_tag), getString(R.string.msg_eroare), e);
+            }
+            return true;
+        } else if (id == R.id.bd) {
+            return true;                                 // Room
+        } else if (id == R.id.info) {
+            startActivity(new Intent(this, Statistica.class));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private List<Cafea> citesteXml() throws XmlPullParserException, IOException {
+        List<Cafea> lista = new ArrayList<>();
+        XmlResourceParser parser = getResources().getXml(R.xml.cafele);
+        int ev = parser.getEventType();
+        while (ev != XmlPullParser.END_DOCUMENT) {
+            if (ev == XmlPullParser.START_TAG && parser.getName().equals("cafea")) {
+                String den = parser.getAttributeValue(null, "denumire");
+                boolean lapte = Boolean.parseBoolean(parser.getAttributeValue(null, "contineLapte"));
+                double pret = Double.parseDouble(parser.getAttributeValue(null, "pret"));
+                int volum = Integer.parseInt(parser.getAttributeValue(null, "volum"));
+                lista.add(new Cafea(den, lapte, pret, volum));   // aceeasi ordine ca in constructor
+            }
+            ev = parser.next();                                    // fara asta: bucla infinita
+        }
+        parser.close();
+        return lista;
+    }
+}
+
+// Toast (unde cere subiectul in loc de dialog):
+// Toast.makeText(this, getString(R.string.msg_salvate, n), Toast.LENGTH_SHORT).show();
+
+
+################################################################################
+[E] ERORI FRECVENTE
+################################################################################
+
+Proiect cu MainActivity.kt            -> la New Project: Language JAVA
+Cannot resolve symbol 'main'          -> sterge blocul ViewCompat...R.id.main + EdgeToEdge
+android: rosu in XML                  -> lipseste xmlns:android="http://schemas.android.com/apk/res/android"
+Build failed mergeDebugResources      -> greseala intr-un XML; click pe eroare
+Nu apar butoanele                     -> ecran vertical, rand butoane horizontal + wrap_content;
+                                         fara match_parent pe copiii unui layout orizontal
+Nu apare meniul                       -> scoate .NoActionBar din themes.xml
+Cannot resolve '@string/x' (array)    -> @array/x
+Resources$NotFoundException           -> ai dat un numar unde se cere id: setMessage(lista.size())
+                                         -> getString(R.string.msg, lista.size())
+new JSONArray(R.raw.x) nu merge       -> R.raw.x e id; new JSONArray(citesteRaw(R.raw.x))
+NumberFormatException                 -> parseInt("") sau parseInt("64GB") -> verifica gol, .replace("GB","")
+Boolean din XML mereu false           -> Boolean.parseBoolean, NU Boolean.getBoolean
+Valori inversate (pret <-> volum)     -> ordinea din apel = ordinea din constructor
+Un buton merge doar dupa altul        -> listener pus in alt listener; fiecare separat
+"launcher" rosu / nu exista           -> declara-l ca CAMP al clasei (vezi B4)
+Formularul se inchide, nu ajunge nimic-> deschis cu startActivity in loc de launcher.launch;
+                                         sau lipseste setResult(RESULT_OK, ...)
+Crash la trimiterea obiectului        -> clasa fara implements Serializable
+Crash ActivityNotFoundException       -> new Intent() fara destinatie cand DESCHIZI un ecran
+                                         -> new Intent(MainActivity.this, MainActivity3.class)
+Cheie diferita ("telefon"/"tableta")  -> aceeasi cheie la put si la get
+A treia activitate goala              -> lista nedata adapterului (al 3-lea parametru)
+Se schimba valoarea, nu si lista      -> adapter.notifyDataSetChanged()
+Click lung nu compileaza              -> setOnItemLongClickListener (set, nu get) + return true;
+Log "nu face nimic"                   -> filtru tag:<log_tag-ul tau>; %1$d in string
+Text scris direct in cod              -> tot in strings.xml (se depuncteaza)

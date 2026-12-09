@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Proba Practica II Miron Catalin</string>
+    <string name="preluareXml">Preluare XML</string>
+    <string name="bd">Baza de Date</string>
+    <string name="info">Informatii</string>
+    <string name="cb_contineLapte">Contine Lapte?</string>
+</resources>

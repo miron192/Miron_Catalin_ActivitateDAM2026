@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Proba practica II Miron Catalin</string>
+    <string name="info_name">Informatii</string>
+    <string name="btn_extrage">Extragere date</string>
+    <string name="btn_bd">Baza de Date</string>
+    <string name="btn_info">Informatii</string>
+    <string-array name="telefoane">
+        <item>Toate</item>
+        <item>Samsung</item>
+        <item>Iphone</item>
+        <item>Huawei</item>
+    </string-array>
+    <string name="tag_log">LogNr</string>
+    <string name="mesaj_log">Au fost adaugate %1d elemente</string>
+</resources>

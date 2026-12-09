@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cafele>
+    <cafea denumire="Espresso" contineLapte="false" pret="10" volum="30" />
+    <cafea denumire="Latte" contineLapte="true" pret="16" volum="300" />
+    <cafea denumire="Cafea Premium" contineLapte="false" pret="1222"
+        volum="10" />
+</cafele>

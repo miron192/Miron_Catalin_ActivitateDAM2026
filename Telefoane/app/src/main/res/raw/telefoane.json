@@ -1,0 +1,20 @@
+[
+  {"marca": "Samsung"
+  ,
+    "model": "Galaxy S24"
+  ,
+    "pret": 4200,
+    "an": 2024},
+  {"marca": "Apple"
+  ,
+    "model": "iPhone 15"
+  ,
+    "pret": 4800,
+    "an": 2023},
+  {"marca": "Xiaomi"
+  ,
+    "model": "Redmi 13"
+  ,
+    "pret": 799,
+    "an": 2024}
+]

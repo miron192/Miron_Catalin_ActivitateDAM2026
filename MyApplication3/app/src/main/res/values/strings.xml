@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Proba practica</string>
+    <string name="btnExtragere">Extragere Date</string>
+    <string name="btnDate">Baza de date</string>
+    <string name="btnInfo">Informatii</string>
+    <string-array name="telefoane">
+        <item>Toate</item>
+        <item>Samsung</item>
+        <item>Iphone</item>
+        <item>Huawei</item>
+        <item>Xiaomi</item>
+
+    </string-array>
+
+</resources>

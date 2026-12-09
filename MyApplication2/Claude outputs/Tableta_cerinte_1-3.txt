@@ -1,0 +1,248 @@
+================================================================================
+ SUBIECT TABLETA - CERINTELE 1, 2, 3 (FARA 4)
+ Proiect nou: Empty Views Activity, Language JAVA.
+ Creezi MainActivity2: click dreapta pe pachet -> New -> Activity -> Empty Views Activity (Java).
+ Lipesti fiecare fisier de mai jos peste ce e acolo.
+ Daca pachetul tau NU e com.example.myapplication, pastreaza prima linie (package ...) a ta.
+================================================================================
+
+
+--------------------------------------------------------------------------------
+[1] res/values/strings.xml
+--------------------------------------------------------------------------------
+<resources>
+    <string name="app_name">Proba practica (Miron Catalin)</string>
+    <string name="titlu_adaugare">Adaugare tableta</string>
+    <string name="titlu_lista">Lista tablete</string>
+    <string name="adauga">Adauga tableta</string>
+    <string name="lista">Lista tablete</string>
+    <string name="hint_id">Id tableta</string>
+    <string name="hint_model">Model</string>
+    <string name="are5g">Are 5G</string>
+    <string name="salveaza">Salveaza</string>
+    <string name="err_gol">Camp obligatoriu</string>
+    <string name="msg_adaugata">Tableta adaugata. Total in lista: %1$d</string>
+    <string-array name="memorii">
+        <item>64GB</item>
+        <item>128GB</item>
+        <item>256GB</item>
+        <item>512GB</item>
+    </string-array>
+</resources>
+
+
+--------------------------------------------------------------------------------
+[2] Tableta.java   (New -> Java Class -> Tableta)   -- FARA Serializable (e la cerinta 4)
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+public class Tableta {
+    private int idTableta;
+    private String model;
+    private int spatiuMemorie;
+    private boolean are5g;
+
+    public Tableta(int idTableta, String model, int spatiuMemorie, boolean are5g) {
+        this.idTableta = idTableta;
+        this.model = model;
+        this.spatiuMemorie = spatiuMemorie;
+        this.are5g = are5g;
+    }
+
+    public int getIdTableta() {
+        return idTableta;
+    }
+
+    public void setIdTableta(int idTableta) {
+        this.idTableta = idTableta;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public int getSpatiuMemorie() {
+        return spatiuMemorie;
+    }
+
+    public void setSpatiuMemorie(int spatiuMemorie) {
+        this.spatiuMemorie = spatiuMemorie;
+    }
+
+    public boolean isAre5g() {
+        return are5g;
+    }
+
+    public void setAre5g(boolean are5g) {
+        this.are5g = are5g;
+    }
+
+    @Override
+    public String toString() {
+        return "Tableta{" +
+                "idTableta=" + idTableta +
+                ", model='" + model + '\'' +
+                ", spatiuMemorie=" + spatiuMemorie +
+                ", are5g=" + are5g +
+                '}';
+    }
+}
+
+
+--------------------------------------------------------------------------------
+[3] res/layout/activity_main.xml
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <Button
+        android:id="@+id/miron_catalin_adaugaBTN"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/adauga" />
+
+</LinearLayout>
+
+
+--------------------------------------------------------------------------------
+[4] MainActivity.java   (deschide formularul cu startActivity - la cerinta 4 devine launcher)
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // cerinta 3: butonul de adaugare deschide activitatea de introducere
+        Button btnAdauga = findViewById(R.id.miron_catalin_adaugaBTN);
+        btnAdauga.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MainActivity2.class);
+            startActivity(intent);
+        });
+    }
+}
+
+
+--------------------------------------------------------------------------------
+[5] res/layout/activity_main2.xml   (4 view-uri + buton, id-uri cu numele)
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <EditText
+        android:id="@+id/miron_catalin_idET"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:hint="@string/hint_id" />
+
+    <EditText
+        android:id="@+id/miron_catalin_modelET"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:hint="@string/hint_model" />
+
+    <Spinner
+        android:id="@+id/miron_catalin_memorieSP"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:entries="@array/memorii" />
+
+    <CheckBox
+        android:id="@+id/miron_catalin_5gCB"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/are5g" />
+
+    <Button
+        android:id="@+id/miron_catalin_salveazaBTN"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/salveaza" />
+
+</LinearLayout>
+
+
+--------------------------------------------------------------------------------
+[6] MainActivity2.java   (formularul - click-ul de salvare e gol, il faci tu la 4)
+--------------------------------------------------------------------------------
+package com.example.myapplication;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.Spinner;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity2 extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main2);
+
+        EditText etId = findViewById(R.id.miron_catalin_idET);
+        EditText etModel = findViewById(R.id.miron_catalin_modelET);
+        Spinner sp = findViewById(R.id.miron_catalin_memorieSP);
+        CheckBox cb = findViewById(R.id.miron_catalin_5gCB);
+        Button btn = findViewById(R.id.miron_catalin_salveazaBTN);
+
+        btn.setOnClickListener(v -> {
+            // cerinta 4: de facut
+        });
+    }
+}
+
+
+--------------------------------------------------------------------------------
+[7] AndroidManifest.xml   (doar partea cu activitatile)
+--------------------------------------------------------------------------------
+<activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:label="@string/app_name">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+</activity>
+<activity
+    android:name=".MainActivity2"
+    android:exported="false"
+    android:label="@string/titlu_adaugare" />
+
+
+================================================================================
+ CERINTA 4 - CE AI DE FACUT TU
+================================================================================
+ 1. Tableta: public class Tableta implements Serializable   (+ import java.io.Serializable)
+ 2. MainActivity2, in click: citesti valorile -> new Tableta(...) ->
+        Bundle -> putSerializable("tableta", t) -> Intent gol -> putExtras ->
+        setResult(RESULT_OK, ...) -> finish()
+ 3. MainActivity: list + launcher ca CAMPURI (in afara lui onCreate);
+        in launcher: getData().getExtras() -> (Tableta) getSerializable("tableta") -> list.add
+        la buton: launcher.launch(...) in loc de startActivity

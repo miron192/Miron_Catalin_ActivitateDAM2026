@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Proba practica II (Miron Catalin)</string>
+    <string name="titlu_info">Informatii</string>
+
+    <string name="btn_extragere">Extragere date</string>
+    <string name="btn_bd">Baza de date</string>
+    <string name="btn_info">Informatii</string>
+
+    <string name="log_tag">TestDAM</string>
+    <string name="msg_incarcate">Au fost incarcate %1$d elemente</string>
+    <string name="msg_eroare">A aparut o eroare</string>
+
+    <string-array name="marci">
+        <item>Toate</item>
+        <item>Samsung</item>
+        <item>Apple</item>
+        <item>Xiaomi</item>
+    </string-array>
+</resources>

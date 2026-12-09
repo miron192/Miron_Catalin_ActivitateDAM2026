@@ -1,0 +1,25 @@
+[
+  {
+    "marca":"Samsung",
+    "model": "J3",
+    "pret": 900.00,
+    "an": 2017
+  },
+  {
+    "marca":"Iphone",
+    "model": "18 Pro Max",
+    "pret": 8000.00,
+    "an": 2026
+  },{
+  "marca":"Huawei",
+  "model": "Mate 20",
+  "pret": 1500.00,
+  "an": 2019
+},{
+  "marca":"Xiaomi",
+  "model": "Redmi 10",
+  "pret": 600.00,
+  "an": 2021
+}
+
+]

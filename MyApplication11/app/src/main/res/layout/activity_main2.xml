@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <EditText
+        android:id="@+id/miron_catalin_idET"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:hint="@string/hint_id" />
+
+    <EditText
+        android:id="@+id/miron_catalin_modelET"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:hint="@string/hint_model" />
+
+    <Spinner
+        android:id="@+id/miron_catalin_memorieSP"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:entries="@array/memorii" />
+
+    <CheckBox
+        android:id="@+id/miron_catalin_5gCB"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/are5g" />
+
+    <Button
+        android:id="@+id/miron_catalin_salveazaBTN"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/salveaza" />
+
+</LinearLayout>

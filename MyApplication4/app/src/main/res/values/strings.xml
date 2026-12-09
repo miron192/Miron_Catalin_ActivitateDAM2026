@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Test</string>
+    <string name="mi_preluare">Preluare Date XML</string>
+    <string name="mi_bd">Baza de Date</string>
+    <string name="mi_info">Informatii</string>
+    <string name="cb_contineLapte">Contine Lapte?</string>
+    <string name="dlg_titlu">Preluare date</string>
+    <string name="msg_incarcate">Au fost incarcate %1$d elemente</string>
+    <string name="ok">OK</string>
+
+</resources>
