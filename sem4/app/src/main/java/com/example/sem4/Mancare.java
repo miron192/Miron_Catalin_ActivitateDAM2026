@@ -4,10 +4,16 @@ import android.os.Parcel;
 import android.os.Parcelable;
 
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
 
+@Entity
 public class Mancare implements Serializable, Parcelable {
+
+    @PrimaryKey(autoGenerate = true)
+    public int id;
     public String Denumire;
     public int calorii;
     public boolean vegetarian;
@@ -72,6 +78,7 @@ public class Mancare implements Serializable, Parcelable {
         this.bucatarie = bucatarie;
     }
 
+    public Mancare(){}
     public Mancare(String denumire, int calorii, boolean vegetarian, String tip, Boolean picant, float rating) {
         Denumire = denumire;
         this.calorii = calorii;

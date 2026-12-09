@@ -2,11 +2,24 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
 
     <ListView
         android:id="@+id/lvMancaruri"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="wrap_content" />
+
+    <EditText
+        android:id="@+id/etCautare"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Denumire mancare" />
+
+    <Button
+        android:id="@+id/btnCauta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cauta" />
 
 </LinearLayout>

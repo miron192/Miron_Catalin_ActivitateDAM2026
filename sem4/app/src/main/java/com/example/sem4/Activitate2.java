@@ -70,6 +70,9 @@ public class Activitate2 extends AppCompatActivity {
         Spinner spBucatarie = findViewById(R.id.spBucatarie);
         bundle.putString("bucatarie", spBucatarie.getSelectedItem().toString());
 
+
+       Mancare mancare = new Mancare(denumire,Integer.parseInt(calorii),vegetarian,tip,picant,rating);
+       MancareDatabase.getInstance(this).mancareDao().insert(mancare);
         intent.putExtras(bundle);
         setResult(RESULT_OK, intent);
         finish();

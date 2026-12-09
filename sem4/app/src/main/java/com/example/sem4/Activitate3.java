@@ -3,6 +3,8 @@ package com.example.sem4;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Toast;
 
@@ -24,6 +26,21 @@ public class Activitate3 extends AppCompatActivity {
 
         lista = (List<Mancare>) getIntent().getSerializableExtra("lista");
 
+        List<Mancare> dinDB = MancareDatabase.getInstance(this).mancareDao().getAll();
+//        lista.addAll(dinDB);
+
+        for (Mancare m : dinDB) {
+            boolean exista = false;
+            for (Mancare x : lista) {
+                if (x.getDenumire().equals(m.getDenumire())) {
+                    exista = true;
+                }
+            }
+            if (!exista) {
+                lista.add(m);
+            }
+        }
+
 //        ArrayAdapter<Mancare> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, lista);
         ListView lv = findViewById(R.id.lvMancaruri);
 //        lv.setAdapter(adapter);
@@ -36,13 +53,40 @@ public class Activitate3 extends AppCompatActivity {
             Toast.makeText(this, lista.get(position).toString(), Toast.LENGTH_LONG).show();
         });
 
+        EditText etCautare = findViewById(R.id.etCautare);
+        Button btnCauta = findViewById(R.id.btnCauta);
+
+        btnCauta.setOnClickListener(v -> {
+            String text = etCautare.getText().toString();
+            Mancare gasita = MancareDatabase.getInstance(this).mancareDao().getByDenumire(text);
+
+            if (gasita != null) {
+                Toast.makeText(this, "Gasit:\n" + gasita, Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "Nu exista " + text, Toast.LENGTH_SHORT).show();
+            }
+        });
+
         lv.setOnItemLongClickListener((parent, view, position, id) -> {
+
+            MancareDao dao = MancareDatabase.getInstance(this).mancareDao();
+            Mancare dinBaza = dao.getByDenumire(lista.get(position).getDenumire());
+            if (dinBaza != null) {
+                dao.delete(dinBaza);
+            }
             lista.remove(position);
-            adapter.notifyDataSetChanged();
+
+            String denumire = lista.get(position).getDenumire();
+
+
+
+
 
             Intent intent = new Intent();
             intent.putExtra("lista", new ArrayList<>(lista));
             setResult(RESULT_OK, intent);
+
+
             return true;
         });
     }

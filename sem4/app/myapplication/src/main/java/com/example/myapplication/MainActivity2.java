@@ -49,7 +49,7 @@ public class MainActivity2 extends AppCompatActivity {
         executor.execute(new Runnable(){
             @Override
             public void run(){
-                String link = "https://dataservice.accuweather.com/locations/v1/cities/search?apikey=CHEIA_TA&q="+et.getText();
+                String link = "https://dataservice.accuweather.com/locations/v1/cities/search?apikey=" + MainActivity2.this.getString(R.string.accuweather_key) + "&q="+et.getText();
                 try{
                     URL url = new URL(link);
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -71,9 +71,9 @@ public class MainActivity2 extends AppCompatActivity {
                    String spValue =  sp.getSelectedItem().toString();
                    String link1;
                     if (spValue.equals("1zi")) {
-                        link1 = "https://dataservice.accuweather.com/forecasts/v1/daily/1day/"+oras+ "?apikey=CHEIA_TA&metric=true";
+                        link1 = "https://dataservice.accuweather.com/forecasts/v1/daily/1day/"+oras+ "?apikey=" + MainActivity2.this.getString(R.string.accuweather_key) + "&metric=true";
                     }else{
-                        link1 = "https://dataservice.accuweather.com/forecasts/v1/daily/5day/"+oras+"?apikey=CHEIA_TA&metric=true";
+                        link1 = "https://dataservice.accuweather.com/forecasts/v1/daily/5day/"+oras+"?apikey=" + MainActivity2.this.getString(R.string.accuweather_key) + "&metric=true";
                     }
 
                     URL url1 = new URL(link1);
