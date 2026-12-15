@@ -18,6 +18,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
 public class Activitate2 extends AppCompatActivity {
 
     @Override
@@ -72,9 +76,25 @@ public class Activitate2 extends AppCompatActivity {
 
 
        Mancare mancare = new Mancare(denumire,Integer.parseInt(calorii),vegetarian,tip,picant,rating);
-       MancareDatabase.getInstance(this).mancareDao().insert(mancare);
+        MancareDatabase.getInstance(this).mancareDao().insert(mancare);
+        salveazaInFisier(mancare);
         intent.putExtras(bundle);
         setResult(RESULT_OK, intent);
         finish();
+    }
+    private void salveazaInFisier(Mancare mancare) {
+        try {
+            FileOutputStream fos = openFileOutput("mancaruri.txt", MODE_APPEND);
+            String linie = mancare.getDenumire() + ";" + mancare.getCalorii() + ";"
+                    + mancare.isVegetarian() + ";" + mancare.getTip() + ";"
+                    + mancare.getPicant() + ";" + mancare.getRating() + ";"
+                    + mancare.getBucatarie() + "\n";
+            fos.write(linie.getBytes());
+            fos.close();
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

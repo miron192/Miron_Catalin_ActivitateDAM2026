@@ -85,6 +85,11 @@ public class MainActivity extends AppCompatActivity {
         launcherLista.launch(intent);
     }
 
+    public void deschidePreferate(View view) {
+        Intent intent = new Intent(MainActivity.this, ActivatePreferate.class);
+        startActivity(intent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

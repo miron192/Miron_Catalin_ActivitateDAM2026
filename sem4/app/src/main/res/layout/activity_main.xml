@@ -57,6 +57,13 @@
         android:text="Vezi lista de mancaruri"
         android:onClick="deschideLista" />
 
+    <Button
+        android:id="@+id/btnVeziPreferate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Vezi PREFERATE"
+        android:onClick="deschidePreferate" />
+
     <TextView
         android:id="@+id/tvRezultat"
         android:layout_width="match_parent"

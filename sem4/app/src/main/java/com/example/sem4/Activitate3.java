@@ -1,6 +1,7 @@
 package com.example.sem4;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -69,23 +70,37 @@ public class Activitate3 extends AppCompatActivity {
 
         lv.setOnItemLongClickListener((parent, view, position, id) -> {
 
-            MancareDao dao = MancareDatabase.getInstance(this).mancareDao();
-            Mancare dinBaza = dao.getByDenumire(lista.get(position).getDenumire());
-            if (dinBaza != null) {
-                dao.delete(dinBaza);
-            }
-            lista.remove(position);
+//            MancareDao dao = MancareDatabase.getInstance(this).mancareDao();
+//            Mancare dinBaza = dao.getByDenumire(lista.get(position).getDenumire());
+//            if (dinBaza != null) {
+//                dao.delete(dinBaza);
+//            }
+//            lista.remove(position);
+//
+//            String denumire = lista.get(position).getDenumire();
+//
+//
+//
+//
+//
+//            Intent intent = new Intent();
+//            intent.putExtra("lista", new ArrayList<>(lista));
+//            setResult(RESULT_OK, intent);
 
-            String denumire = lista.get(position).getDenumire();
+            Mancare m = lista.get(position);
 
+            SharedPreferences sp = getSharedPreferences("favorite", MODE_PRIVATE);
 
+            SharedPreferences.Editor editor = sp.edit();
 
+            String valoare = m.getDenumire() + ";" + m.getCalorii() + ";"
+                    + m.isVegetarian() + ";" + m.getTip() + ";"
+                    + m.getPicant() + ";" + m.getRating() + ";"
+                    + m.getBucatarie();
 
-
-            Intent intent = new Intent();
-            intent.putExtra("lista", new ArrayList<>(lista));
-            setResult(RESULT_OK, intent);
-
+            editor.putString(m.getDenumire(), valoare);
+            editor.apply();
+            Toast.makeText(this, m.getDenumire() + " adaugat la favorite", Toast.LENGTH_SHORT).show();
 
             return true;
         });
